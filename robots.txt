@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://swis8062-droid.github.io/Filefix/sitemap.xml
