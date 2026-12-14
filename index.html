@@ -116,9 +116,26 @@ async function processFile(tool,fs,o={},accept=''){
  if(tool==='txt-to-pdf'){let text=await first.text(),pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),lines=text.replace(/\r/g,'').split('\n'),page=pdf.addPage(),y=page.getHeight()-48;for(let line of lines){if(y<45){page=pdf.addPage();y=page.getHeight()-48}page.drawText(line.replace(/[^\x20-\x7E]/g,'?').slice(0,140),{x:42,y,size:10,font,color:rgb(.12,.12,.16)});y-=14}return{blob:new Blob([await pdf.save()],{type:'application/pdf'}),name:first.name.replace(/\.[^.]+$/,'')+'.pdf'}}
  if(tool==='images-to-pdf'){let pdf=await PDFDocument.create();for(let f of fs){let bytes=await f.arrayBuffer(),img;try{img=f.type==='image/png'?await pdf.embedPng(bytes):await pdf.embedJpg(bytes)}catch{let c=await imageCanvas(f),b=await canvasBlob(c,'image/jpeg',.9);img=await pdf.embedJpg(await b.arrayBuffer())}let p=pdf.addPage([img.width,img.height]);p.drawImage(img,{x:0,y:0,width:img.width,height:img.height})}return{blob:new Blob([await pdf.save()],{type:'application/pdf'}),name:'images.pdf'}}
  if(first.type==='application/pdf'||first.name.toLowerCase().endsWith('.pdf')){
- let bytes=await first.arrayBuffer(),doc=await PDFDocument.load(bytes,{ignoreEncryption:false}),total=doc.getPageCount();
- if(tool==='merge-pdf'){let out=await PDFDocument.create();for(let f of fs){let d=await PDFDocument.load(await f.arrayBuffer()),copied=await out.copyPages(d,d.getPageIndices());copied.forEach(p=>out.addPage(p))}return{blob:new Blob([await out.save({useObjectStreams:true})],{type:'application/pdf'}),name:'merged.pdf'}}
- if(tool==='pdf-to-text'||tool==='pdf-to-images'){let pdf=await pdfjsLib.getDocument({data:new Uint8Array(bytes)}).promise;if(tool==='pdf-to-text'){let text='';for(let i=1;i<=pdf.numPages;i++){let p=await pdf.getPage(i),c=await p.getTextContent();text+=`\n--- Page ${i} ---\n`+c.items.map(x=>x.str||'').join(' ')+'\n';progress(Math.round(i/pdf.numPages*100))}return{text,name:first.name.replace(/\.[^.]+$/,'')+'.txt'}}let zip=new JSZip();for(let i=1;i<=pdf.numPages;i++){let p=await pdf.getPage(i),vp=p.getViewport({scale:1.5}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;zip.file(`page-${i}.png`,await canvasBlob(c,'image/png',1));progress(Math.round(i/pdf.numPages*100))}return{blob:await zip.generateAsync({type:'blob'}),name:'pdf-pages.zip'}}
+ let bytes=await first.arrayBuffer();
+ // Use PDF.js directly for read/render tasks. These do not need pdf-lib's object copier.
+ if(tool==='pdf-to-text'||tool==='pdf-to-images'){
+   if(!window.pdfjsLib)throw Error('PDF reader failed to load. Refresh the page and try again.');
+   let pdf;
+   try{pdf=await pdfjsLib.getDocument({data:new Uint8Array(bytes),isEvalSupported:false}).promise;}
+   catch(e){throw Error('This PDF could not be opened. It may be damaged, encrypted, or use an unsupported feature. Try exporting a fresh copy from a PDF reader.');}
+   if(tool==='pdf-to-text'){let text='';for(let i=1;i<=pdf.numPages;i++){let p=await pdf.getPage(i),c=await p.getTextContent();text+=`\n--- Page ${i} ---\n`+c.items.map(x=>x.str||'').join(' ')+'\n';progress(Math.round(i/pdf.numPages*100))}return{text,name:first.name.replace(/\.[^.]+$/,'')+'.txt'}}
+   let zip=new JSZip();for(let i=1;i<=pdf.numPages;i++){let p=await pdf.getPage(i),vp=p.getViewport({scale:1.25}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;zip.file(`page-${i}.png`,await canvasBlob(c,'image/png',1));progress(Math.round(i/pdf.numPages*100))}return{blob:await zip.generateAsync({type:'blob'}),name:'pdf-pages.zip'}
+ }
+ if(tool==='merge-pdf'){
+   let out=await PDFDocument.create();
+   for(let f of fs){try{let d=await PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:false,throwOnInvalidObject:false,updateMetadata:false}),copied=await out.copyPages(d,d.getPageIndices());copied.forEach(p=>out.addPage(p));}
+   catch(e){if(e instanceof RangeError||/call stack/i.test(e.message||''))throw Error('This PDF has a structure that the browser PDF engine cannot safely process. Open it in a PDF reader, export/save a fresh copy, then retry.');throw e;}}
+   return{blob:new Blob([await out.save({useObjectStreams:true})],{type:'application/pdf'}),name:'merged.pdf'}
+ }
+ let doc;
+ try{doc=await PDFDocument.load(bytes,{ignoreEncryption:false,throwOnInvalidObject:false,updateMetadata:false});}
+ catch(e){if(e instanceof RangeError||/call stack/i.test(e.message||''))throw Error('This PDF has a deeply nested or damaged structure that this browser editor cannot process. Re-save/export a fresh copy from a PDF reader, then retry.');throw e;}
+ let total=doc.getPageCount();
  if(tool==='compress-pdf')return{blob:new Blob([await doc.save({useObjectStreams:true})],{type:'application/pdf'}),name:first.name.replace(/\.[^.]+$/,'')+'-optimized.pdf'};
  if(tool==='rotate-pdf')doc.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+90)%360)));
  if(tool==='page-numbers'){let font=await doc.embedFont(StandardFonts.Helvetica);doc.getPages().forEach((p,i)=>p.drawText(String(i+1),{x:p.getWidth()/2-4,y:18,size:9,font,color:rgb(.35,.35,.4)}))}
