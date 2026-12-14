@@ -163,4 +163,5 @@ selectTool=function(id){originalSelectTool(id);if(['text-diff','zip-studio','bat
 function renderTools(){let q=$('search').value.toLowerCase();$('toolNav').innerHTML=['PDF','Images','Documents','Workspace'].map(cat=>'<div class="category-block"><h4>'+cat+'</h4>'+tools.filter(t=>t.category===cat&&(t.name+' '+t.description).toLowerCase().includes(q)).map(t=>'<button class="tool-nav '+(active===t.id?'selected':'')+'" onclick="selectTool(\''+t.id+'\')">'+t.name+'<span>›</span></button>').join('')+'</div>').join('')}
 function card(t,i){return '<button class="tool-card" onclick="go(\'tools\');selectTool(\''+t.id+'\')"><div class="tool-card-top"><span class="tool-icon">'+(t.category==='PDF'?'▤':t.category==='Images'?'▧':t.category==='Workspace'?'⌘':'{ }')+'</span><span class="tool-index">'+String(i+1).padStart(2,'0')+'</span></div><h3>'+t.name+'</h3><p>'+t.description+'</p><span class="tool-open">Open tool →</span></button>'}
 $('homeGrid').innerHTML=tools.map(card).join('');renderTools();$('search').addEventListener('input',renderTools);
-</script></body></html>
+</script><script src="./filefix-x.js"></script>
+</body></html>
