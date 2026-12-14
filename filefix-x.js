@@ -124,7 +124,7 @@
     }
     if(id==="sql-formatter"){
       const raw=await readText(f);const keywords=["SELECT","FROM","WHERE","GROUP BY","ORDER BY","HAVING","LIMIT","INSERT INTO","VALUES","UPDATE","SET","DELETE FROM","LEFT JOIN","RIGHT JOIN","INNER JOIN","JOIN","ON","UNION"];
-      let out=raw.replace(/\s+/g," ").trim();for(const kw of keywords){const re=new RegExp("\\\\b"+kw.replace(/ /g,"\\\\s+")+"\\\\b","gi");out=out.replace(re,"\n"+kw);}
+      let out=raw.replace(/\s+/g," ").trim();for(const kw of keywords){const re=new RegExp("\\b"+kw.replace(/ /g,"\\s+")+"\\b","gi");out=out.replace(re,"\n"+kw);}
       out=out.replace(/\s*,\s*/g,", ").replace(/\s*;\s*/g,";\n\n").trim();return {text:out+"\n",name:stem(f.name)+"-formatted.sql"};
     }
     if(id==="log-analyzer"){
@@ -171,16 +171,16 @@
       if(/gray|grayscale|أبيض وأسود/.test(p))steps.push("grayscale");
       if(!steps.length)steps.push("image-compressor");
     } else if(/pdf/.test(p)||/بي دي اف/.test(p)){
-      if(/merge|combine|دمج/.test(p))steps.push("merge-pdf");
+      if(/compress|ضغط/.test(p))steps.push("compress-pdf");
       if(/rotate|تدوير/.test(p))steps.push("rotate-pdf");
       if(/number|ترقيم/.test(p))steps.push("page-numbers");
       if(/extract|split|صفحات/.test(p))steps.push("extract-pdf");
-      if(!steps.length)steps.push("pdf-to-text");
-    } else if(/csv|spreadsheet|جدول/.test(p))steps.push("csv-cleaner");
-    else if(/json/.test(p))steps.push("json-visualizer");
-    else if(/subtitle|ترجمة|ترجمة الفيديو/.test(p))steps.push("subtitle-converter");
+      if(!steps.length)steps.push("compress-pdf");
+    } else if(/csv|spreadsheet|جدول/.test(p))return [];
+    else if(/json/.test(p))return [];
+    else if(/subtitle|ترجمة|ترجمة الفيديو/.test(p))return [];
     else if(/zip|archive|ضغط ملفات/.test(p))steps.push("zip-studio");
-    else if(/duplicate|repeated|مكرر/.test(p))steps.push("duplicate-hunter");
+    else if(/duplicate|repeated|مكرر/.test(p))return [];
     else if(/metadata|privacy|معلومات مخفية/.test(p))steps.push("metadata-cleaner");
     return [...new Set(steps)];
   }
