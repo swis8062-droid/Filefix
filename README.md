@@ -1,35 +1,33 @@
-# FILEFIX
+# FILEFIX OS
 
-A browser-first file toolbox. The website is served as a static page and performs supported processing locally in your browser.
+**A local-first file workspace.** Convert, organize, inspect and compare files in your browser. Supported processing happens on your device; there is no FILEFIX upload backend.
 
 ## Run locally
+Open `index.html` in a modern browser. For browser security APIs such as SHA-256, use HTTPS or localhost.
 
-Open `index.html` in a modern browser. Some browser APIs, including SHA-256, require HTTPS or localhost.
+## Current workspace
+- PDF: merge, split/extract pages, rotate, reorder, page numbers, images/PDF conversion, text extraction and re-save optimization.
+- Images: compress, resize, convert formats, crop, rotate, grayscale, inspect metadata and create contact sheets.
+- Documents: TXT to PDF, OCR, JSON formatting/validation and CSV-to-JSON inspection.
+- Workspace: ZIP Studio, batch rename into a ZIP archive, Text Diff and File DNA (SHA-256 fingerprint).
+- Workflow Studio: save a local sequence of processing steps in this browser.
+
+## Distinctive direction
+FILEFIX OS is designed to grow beyond a converter directory:
+- **File DNA:** a portable SHA-256 identity report for integrity checks.
+- **Workflow Studio:** reusable multi-step file routines.
+- **Text Diff:** readable line-level change reports.
+- **CSV Data Studio:** structured previews and JSON export.
+- **Contact Sheet:** visual indexes for image collections.
+- **ZIP Studio / Batch Rename:** practical multi-file operations.
 
 ## Publish with GitHub Pages
+1. Open repository **Settings → Pages**.
+2. Choose **Deploy from a branch**.
+3. Select the desired branch and `/ (root)`, then save.
 
-1. Open the repository Settings.
-2. Select Pages.
-3. Under Build and deployment, choose Deploy from a branch.
-4. Select `main` and `/ (root)`, then Save.
+## Privacy and limitations
+Supported processing runs locally in the browser. Some libraries and fonts load from public CDNs, so an internet connection may be required. OCR may download its language data. Large files can use substantial browser memory, and results vary with browser support and source-file structure. Keep originals and do not treat this early release as a security-certified archival or compliance system.
 
-## Included features
-
-- Image resize, format conversion and compression
-- Contact sheet generation
-- ZIP creation and archive inspection
-- Batch rename into a ZIP archive
-- SHA-256 file fingerprints and duplicate detection
-- Text comparison, CSV preview, JSON formatting
-- Base64, URL, case and word-count utilities
-- Basic file metadata inspection
-
-Some catalog entries are placeholders and do not yet have a processor. PDF merge/split and additional tools are planned, not currently implemented.
-
-## Privacy
-
-Supported processing runs in the browser. FILEFIX does not provide an upload backend. JSZip and fonts are loaded from public CDNs, so an internet connection is needed for those resources.
-
-## Limits
-
-This is an early static release, not a security-certified production service. Do not use it as the only copy of important files. Browser memory, file size and device performance limit processing.
+## Languages
+English, Arabic (RTL layout) and French interface selection.
